@@ -1,0 +1,15 @@
+{
+  "_leia": "Controle do site sem mexer no código. pedidosAbertos=false pausa os pedidos; aviso aparece numa faixa no topo; semEntrega lista domingos sem entrega (aaaa-mm-dd); janela é o horário de entrega mostrado no acompanhamento; pedidos guarda a etapa de cada código (recebido, confirmado, preparo, rota, entregue, cancelado).",
+  "pedidosAbertos": true,
+  "aviso": "",
+  "semEntrega": [],
+  "janela": "",
+  "pedidos": {
+    "EXEMPLO": {
+      "etapa": "preparo",
+      "cliente": "Cliente exemplo",
+      "entrega": "2026-12-27",
+      "nota": "Pedido de demonstração: mostra como o cliente vê o andamento."
+    }
+  }
+}
