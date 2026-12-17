@@ -1,4 +1,4 @@
-**Site:** https://lucascmazza24-bit.github.io/cleanmy/
+**Site:** https://cleanmy.github.io/
 
 # Site CleanMy — como colocar no ar e operar
 
