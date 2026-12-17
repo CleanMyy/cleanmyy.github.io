@@ -8,7 +8,6 @@
     "EXEMPLO": {
       "etapa": "preparo",
       "cliente": "Cliente exemplo",
-      "entrega": "2026-12-27",
       "nota": "Pedido de demonstração: mostra como o cliente vê o andamento."
     }
   }

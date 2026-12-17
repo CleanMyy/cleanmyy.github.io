@@ -611,7 +611,7 @@ function renderCart(){
 function newCode(dom){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return`CM${two(dom.getDate())}${two(dom.getMonth()+1)}-${s}`}
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
-const base=()=>SITE||(/github\.io$|^localhost$|\.[a-z]{2,}$/.test(location.hostname)&&!/claude|anthropic|usercontent/.test(location.hostname)?location.origin+location.pathname:'');
+const base=()=>/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE;
 let draft=null;
 function buildOrder(){
   const p=prox(new Date()),T=totals();
@@ -646,9 +646,10 @@ function artFor(e){
   if(e==='cancelado')return`<svg viewBox="0 0 220 150"><circle cx="110" cy="75" r="50" fill="none" stroke="var(--mute)" stroke-width="10"/><path d="M85 50l50 50M135 50l-50 50" stroke="var(--mute)" stroke-width="10" stroke-linecap="round"/></svg>`;
   return`<svg viewBox="0 0 220 150"><rect x="56" y="14" width="108" height="128" rx="12" fill="${ink}"/><path d="M76 44h68M76 66h52M76 88h60" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/><circle cx="160" cy="112" r="24" fill="${or}"/><path d="M149 112l8 8 14-15" stroke="#2a0f12" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
 }
-function autoStage(dom,now){const fecha=addD(dom,-5);fecha.setHours(23,59,59);const ro=new Date(dom);ro.setHours(7,0,0);if(now>=ro)return 3;if(now>fecha)return 2;return 0}
+function autoStage(dom,now){const fecha=addD(dom,-5);fecha.setHours(23,59,59);const ro=new Date(dom);ro.setHours(7,0,0);const fim=addD(dom,1);if(now>=fim)return 4;if(now>=ro)return 3;if(now>fecha)return 2;return 0}
+const demo=()=>({c:'EXEMPLO',d:ymd(prox(new Date()).dom),n:'Cliente exemplo',at:Date.now()-864e5,i:[[8,'M',2],[2,'G',1]],tot:r2((byId(8).pr[1]*2+byId(2).pr[2])*PIX+FRETE),pg:'pix'});
 function track(o){
-  const st=CFG.pedidos?.[o.c]||{},dom=pd(st.entrega||o.d),now=new Date();
+  const st=CFG.pedidos?.[o.c]||(o.c==='EXEMPLO'?{etapa:'preparo',nota:'Pedido de demonstração: mostra como o cliente vê o andamento.'}:{}),dom=pd(st.entrega||o.d),now=new Date();
   const man=ETAPAS.findIndex(e=>e[0]===st.etapa),cancel=st.etapa==='cancelado';
   const idx=cancel?-1:Math.max(man,autoStage(dom,now),0),cur=cancel?'cancelado':ETAPAS[idx][0];
   const fecha=addD(dom,-5),when=[o.at?`${dm(new Date(o.at))} às ${two(new Date(o.at).getHours())}h${two(new Date(o.at).getMinutes())}`:'Pela mensagem no WhatsApp',`Pagamento confirmado pela equipe, até ${WD[2]} ${dm(fecha)}`,`${WD[3]} ${dm(addD(dom,-4))} a ${WD[6]} ${dm(addD(dom,-1))}`,`Domingo ${dm(dom)}, pela manhã`,`Domingo ${dm(dom)}`];
@@ -663,12 +664,13 @@ function track(o){
 }
 function trackHome(){
   const mine=S.orders.slice().reverse();
-  $('trk').innerHTML=mine.length?`<h3 class="cat">Pedidos feitos neste aparelho</h3><div class="mine">${mine.map(o=>`<button type="button" data-ord="${esc(o.c)}"><span><b>${esc(o.c)}</b><br><span>Entrega domingo ${dm(pd(o.d))} · ${brl(o.tot||0)}</span></span><span>›</span></button>`).join('')}</div>`:`<div class="box empty"><h3>Nenhum pedido neste aparelho ainda</h3><p>Depois de enviar um pedido, ele aparece aqui. Também dá para abrir pelo link que vai na mensagem.</p><a class="btn or" href="#pedido">Fazer pedido</a></div>`;
+  $('trk').innerHTML=mine.length?`<h3 class="cat">Pedidos feitos neste aparelho</h3><div class="mine">${mine.map(o=>`<button type="button" data-ord="${esc(o.c)}"><span><b>${esc(o.c)}</b><br><span>Entrega domingo ${dm(pd(o.d))} · ${brl(o.tot||0)}</span></span><span>›</span></button>`).join('')}</div>`:`<div class="box empty"><h3>Nenhum pedido neste aparelho ainda</h3><p>Depois de enviar um pedido, ele aparece aqui. Também dá para abrir pelo link que vai na mensagem ou digitar o código acima.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn or" href="#pedido">Fazer pedido</a><button type="button" class="btn pu" id="demo2">Ver um exemplo</button></div></div>`;
 }
 function findCode(c){
   c=c.trim().toUpperCase();if(!c)return trackHome();
   const o=S.orders.find(x=>x.c===c);
   if(o)return track(o);
+  if(c==='EXEMPLO')return track(demo());
   const st=CFG.pedidos?.[c];
   if(st)return track({c,d:st.entrega||ymd(prox(new Date()).dom),n:st.cliente});
   $('trk').innerHTML=`<div class="box empty"><h3>Não encontramos o pedido ${esc(c)}</h3><p>Confira o código na mensagem ou fale com a gente. Pedidos novos aparecem aqui depois que a equipe confirma.</p><a class="btn or" target="_blank" rel="noopener" href="https://wa.me/${ZAP}?text=${encodeURIComponent('Oi! Quero saber do pedido '+c)}">Falar no WhatsApp</a></div>`;
@@ -739,7 +741,7 @@ function route(){
   if(v!==last&&last)scrollTo({top:0});last=v;
   if(v==='pedido')renderRows();
   if(v==='finalizar'){$('ok').style.display='none';$('err').style.display='none'}
-  if(v==='acompanhar'&&!$('trk').innerHTML)trackHome();
+  if(v==='acompanhar'){const c=$('code').value.trim();c?findCode(c):trackHome()}
   if(v==='equipe')renderEq();
   if(v==='enviado'){if(!S.last){location.hash='pedido';return}$('dcode').textContent=S.last.c;$('ddate').textContent=dm(pd(S.last.d));$('again').href=S.last.href;$('dtrack').dataset.ord=S.last.c}
   bar();
@@ -770,8 +772,8 @@ document.addEventListener('click',e=>{
     setTimeout(()=>{renderCart();location.hash='enviado'},250)}
   else if(t.id==='copy'){const o=buildOrder();navigator.clipboard?.writeText(msg(o)).then(()=>toast('Pedido copiado ✓')).catch(()=>toast('Não deu para copiar'))}
   else if(t.id==='clr'){S.cart=[];draft=null;save();renderCart();$('ok').style.display='none'}
-  else if(d.ord){const o=S.orders.find(x=>x.c===d.ord);if(o){if(cur()!=='acompanhar')location.hash='acompanhar';setTimeout(()=>{$('code').value=o.c;track(o)},30)}}
-  else if(t.id==='demo'){$('code').value='EXEMPLO';findCode('EXEMPLO')}
+  else if(d.ord){e.preventDefault();$('code').value=d.ord;if(cur()!=='acompanhar')location.hash='acompanhar';else findCode(d.ord);scrollTo({top:0})}
+  else if(t.id==='demo'||t.id==='demo2'){$('code').value='EXEMPLO';findCode('EXEMPLO')}
   else if(t.id==='prcp'){navigator.clipboard?.writeText($('prtxt').textContent).then(()=>toast('Lista copiada ✓')).catch(()=>toast('Não deu para copiar'))}
   else if(t.id==='eqcj'){navigator.clipboard?.writeText($('eqj').textContent).then(()=>toast('Linha copiada ✓')).catch(()=>toast('Não deu para copiar'))}
   else if(t.id==='eqs'&&$('eqs').getAttribute('href')==='#'){e.preventDefault();toast('Informe o WhatsApp do cliente')}
